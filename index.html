@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("touch-game");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super Taiga Fishing Game DX</title>
@@ -353,6 +354,7 @@ canvas{image-rendering:auto}
       </div>
     </div>
   </div></div>
+ <div id="mobileControls"><button id="mobileCast" type="button">🎣 LANZAR</button><button id="mobileReel" type="button">RECOGER / MANTENER ↑</button></div>
  </section>
  <aside class="side">
   <section class="panel"><h2>📍 ORILLA DE LA LAGUNA</h2><p id="status">Una mañana perfecta para pescar. Lanza tu anzuelo y descubre qué vive bajo el agua.</p><div class="actions"><button tabindex="-1" class="action" id="cast">🎣 LANZAR CAÑA · E</button><button tabindex="-1" class="action secondary" id="reel" disabled>RECOGER · ESPACIO</button></div><p id="biteHint" style="display:none;margin-top:9px;padding:8px;background:#ffe2a1;border:2px solid #bd7451;color:#923e2c;font-weight:1000;text-align:center;animation:bitePulse .38s steps(2,end) infinite alternate">‼ ¡PICÓ! RECOGE EL SEDAL ‼</p><div class="progress"><span id="luck" style="width:68%"></span></div><p style="font-size:10px;margin-top:5px">SUERTE DEL DÍA · 68%</p></section>
@@ -361,7 +363,7 @@ canvas{image-rendering:auto}
   
 </aside>
 </div>
-<footer class="footer"><span>✿ UN LUGAR TRANQUILO PARA DESPEJAR LA MENTE</span><span>SUPER TAIGA FISHING GAME DX · V2.38</span></footer>
+<footer class="footer"><span>✿ UN LUGAR TRANQUILO PARA DESPEJAR LA MENTE</span><span>SUPER TAIGA FISHING GAME DX · V2.39</span></footer>
 </div>
 <script>
 (()=> {
@@ -1004,6 +1006,20 @@ window.addEventListener('keyup',e=>{
  if(e.code==='Space'){e.preventDefault();spaceHeld=false;holdEnd();}
 });
 window.addEventListener('pointerup',holdEnd);
+if(document.documentElement.classList.contains('touch-game')){
+ const mc=el('mobileCast'),mr=el('mobileReel');
+ const blocked=()=>!!document.getElementById('fishCatchPopup');
+ mc.addEventListener('click',e=>{e.stopPropagation();if(!blocked())cast();});
+ mr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(blocked())return;try{mr.setPointerCapture(e.pointerId)}catch(_){};if(phase==='bite')reel();else if(phase==='fight'){if(!fightReady)startReadyFight();holdStart(e);}});
+ mr.addEventListener('click',e=>e.stopPropagation());
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mr.addEventListener(ev,holdEnd));
+ window.addEventListener('blur',holdEnd);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)holdEnd()});
+ el('fightStartPrompt').textContent='TOCA PARA EMPEZAR';
+ document.querySelector('.fight-copy > p:nth-of-type(2)').textContent='MANTÉN EL BOTÓN PARA SUBIR. SUELTA PARA BAJAR.';
+ document.querySelector('.fight-tip').textContent='MANTÉN EL BOTÓN O LA CESTA PARA CONTROLAR LA PESCA.';
+}
+
 
 let spaceHeld=false,mustReleaseSpace=false;
 // Space is a game control, never a native button-activation key.
@@ -1737,7 +1753,7 @@ h1 .dx{
 .map-cycle{position:absolute;left:12px;top:58px;z-index:8;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 10px;background:#fff;color:#171923;border:3px solid #171923;border-radius:9px;box-shadow:3px 3px 0 #171923;font-family:'Archivo Black',system-ui,sans-serif;cursor:pointer;line-height:1.15;max-width:46%;text-align:left}.map-cycle span{font-size:9px;letter-spacing:1px}.map-cycle strong{font-size:11px}.map-cycle[data-stage=japan]{background:#ffc4e0}.map-cycle[data-stage=infernus]{background:#ff625d}.map-cycle:hover{filter:brightness(1.08)}.map-cycle:active{transform:translateY(2px)}@media(max-width:550px){.map-cycle{left:8px;top:49px;padding:4px 7px}.map-cycle strong{font-size:9px}}
 </style>
 <style>body{display:block!important;min-height:0!important;padding:8px!important;overflow-x:hidden}.shell{margin:0 auto!important;transform-origin:top center}.wikidex-card.undiscovered .wikidex-art img{filter:brightness(0)!important;opacity:.35!important}</style>
-<script>(()=>{const shell=document.querySelector('.shell');if(!shell)return;let pending=false;function fit(){pending=false;shell.style.width=Math.min(1800,window.innerWidth-16)+'px';const z=parseFloat(shell.style.zoom)||1;const naturalH=shell.getBoundingClientRect().height/z;const naturalW=shell.getBoundingClientRect().width/z;const scale=Math.min(1,(window.innerHeight-16)/Math.max(1,naturalH),(window.innerWidth-16)/Math.max(1,naturalW));shell.style.zoom=String(Math.max(.25,scale));}function schedule(){if(!pending){pending=true;requestAnimationFrame(fit)}}window.addEventListener('resize',()=>{shell.style.zoom='1';schedule()});window.addEventListener('load',schedule);if(document.fonts)document.fonts.ready.then(schedule);schedule();})();</script>
+<script>(()=>{if(document.documentElement.classList.contains("touch-game"))return;const shell=document.querySelector('.shell');if(!shell)return;let pending=false;function fit(){pending=false;shell.style.width=Math.min(1800,window.innerWidth-16)+'px';const z=parseFloat(shell.style.zoom)||1;const naturalH=shell.getBoundingClientRect().height/z;const naturalW=shell.getBoundingClientRect().width/z;const scale=Math.min(1,(window.innerHeight-16)/Math.max(1,naturalH),(window.innerWidth-16)/Math.max(1,naturalW));shell.style.zoom=String(Math.max(.25,scale));}function schedule(){if(!pending){pending=true;requestAnimationFrame(fit)}}window.addEventListener('resize',()=>{shell.style.zoom='1';schedule()});window.addEventListener('load',schedule);if(document.fonts)document.fonts.ready.then(schedule);schedule();})();</script>
 <style>/* Stable capture geometry */
 .fishgame{animation:none!important;transform:none!important}.fish-track{inset:0!important}.fish-track #fishIcon{transition:none!important}.fish-track #fishIcon .fish-art{animation:none!important}.catch-basket{transition:none!important;box-sizing:border-box!important}.stardew-meter{box-sizing:border-box!important}.fish-track #fishIcon{height:18%!important;width:85%!important}
 </style>
@@ -1814,3 +1830,29 @@ h1 .dx{
 #fightStartPrompt{position:absolute;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:90%;padding:16px 20px;background:#ffe600;color:#171923;border:4px solid #171923;border-radius:12px;box-shadow:5px 5px 0 #171923;font:900 18px/1.3 'Archivo Black',system-ui,sans-serif;cursor:pointer;text-align:center}
 #fightStartPrompt[hidden]{display:none!important}
 </style>
+<style>
+#mobileControls,#rotateMobile{display:none}
+.touch-game body{display:block;padding:4px;overflow-x:hidden;min-height:100dvh}
+.touch-game .shell{width:100%!important;max-width:none!important;zoom:1!important;padding:4px!important}
+.touch-game .topbar{flex-wrap:wrap!important;gap:4px!important;padding:2px!important}
+.touch-game .topbar>.brand{flex:0 1 130px!important;min-width:90px!important;max-width:130px!important}
+.touch-game .topbar .game-logo{max-height:40px!important}
+.touch-game .topbar>.header-actions{flex:1 1 240px!important;width:auto!important;gap:4px!important;justify-content:flex-end!important}
+.touch-game .main{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:5px!important;align-items:start!important}
+.touch-game .viewport{overflow:hidden;position:sticky;top:0;border-width:2px}
+.touch-game .viewport canvas{min-height:0!important;width:100%;height:auto;max-height:calc(100dvh - 110px);object-fit:contain}
+.touch-game .hud{display:none!important}
+.touch-game .scene-stats{top:4px;left:50%;transform:translateX(-50%)}
+.touch-game .scene-stats span{font-size:10px;padding:3px}
+.touch-game .scene-top{top:4px;left:4px}.touch-game .weather,.touch-game .clock{font-size:8px;padding:3px}
+.touch-game .map-cycle{top:30px;left:4px;padding:3px;max-width:35%}
+.touch-game .equipped-hud{top:30px;right:4px;gap:2px}.touch-game .equipped-slot{width:32px;height:36px}.touch-game .equipped-slot small{font-size:6px}
+.touch-game #mobileControls{display:flex;justify-content:space-between;gap:6px;padding:4px;background:#f4ecd7;position:relative;z-index:110}
+.touch-game #mobileControls button{flex:1;min-height:44px;border:2px solid #171923;border-radius:7px;background:#e5b95e;color:#171923;font:bold 12px system-ui;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-game #mobileReel{background:#d8e1bd!important}
+.touch-game .side .actions{display:none!important}
+.touch-game .side{gap:4px!important}.touch-game .side>.panel{padding:4px!important}
+.touch-game .overlay{bottom:52px;padding:3px}.touch-game .fishgame{max-height:100%;overflow:auto;padding:5px!important}.touch-game .fight-layout{gap:5px!important}.touch-game #stardewMeter{height:clamp(90px,35dvh,200px)!important}.touch-game .fight-tip{display:none!important}.touch-game .fight-copy p{font-size:10px!important}.touch-game .fight-head h3{font-size:12px!important}
+.touch-game .area-tip{display:none!important}
+@media(orientation:portrait){.touch-game #rotateMobile{display:flex;position:fixed;inset:0;z-index:2147483647;background:#f4ecd7;color:#343a3d;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;font:bold 20px system-ui}.touch-game #rotateMobile span{font-size:48px}}
+</style><div id="rotateMobile"><span>↻</span>GIRA TU CELULAR PARA JUGAR EN HORIZONTAL</div>
